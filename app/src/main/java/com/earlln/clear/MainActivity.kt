@@ -30,6 +30,10 @@ import com.earlln.clear.ui.Screen
 import com.earlln.clear.ui.SettingsScreen
 import com.earlln.clear.data.SettingsStore
 import com.earlln.clear.ui.TrashScreen
+import com.earlln.clear.update.AppUpdater
+
+/** 앱 업데이트를 받는 GitHub 저장소 (Releases 의 EarllnClear-v*.apk) */
+const val UPDATE_REPO = "earlln/EarllnClear"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +43,14 @@ class MainActivity : ComponentActivity() {
             val settings by SettingsStore.flow.collectAsState()
             ClearTheme(settings.theme) { AppRoot() }
         }
+        // 새 버전이 Releases 에 올라왔으면 안내 창 → 누르면 받아서 설치 화면 (6시간마다 확인)
+        AppUpdater.checkOnLaunch(this, UPDATE_REPO)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // "알 수 없는 앱 설치" 허용 화면에서 돌아오면 받아 둔 APK 설치를 이어 간다
+        AppUpdater.onResume(this)
     }
 }
 

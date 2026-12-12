@@ -4,6 +4,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// 정식 서명: 고정 키로 서명해야 새 버전이 기존 앱 위에 설치된다.
+// 키는 저장소에 넣지 않고 GitHub Secrets 에 두며, release 워크플로가 아래 환경 변수로 넘겨 준다.
+// (환경 변수가 없으면 서명 없이 빌드되고, 워크플로는 그런 APK 를 올리지 않는다)
+val releaseKeystore: String? = System.getenv("ANDROID_KEYSTORE_FILE")?.takeIf { it.isNotBlank() && file(it).exists() }
+
 android {
     namespace = "com.earlln.clear"
     compileSdk = 35
@@ -12,12 +17,24 @@ android {
         applicationId = "com.earlln.clear"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.3.0"
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }

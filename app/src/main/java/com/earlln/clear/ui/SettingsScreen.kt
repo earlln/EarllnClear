@@ -1,5 +1,8 @@
 package com.earlln.clear.ui
 
+import android.app.Activity
+import com.earlln.clear.UPDATE_REPO
+import com.earlln.clear.update.AppUpdater
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -129,6 +132,10 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
             Section("ℹ️ 앱 정보")
             InfoItem("앱 버전", version)
             InfoItem("패키지", ctx.packageName)
+            OutlinedButton(
+                onClick = { (ctx as? Activity)?.let { AppUpdater.checkNow(it, UPDATE_REPO) } },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            ) { Text("업데이트 확인") }
             OutlinedButton(
                 onClick = { confirmReset = true },
                 modifier = Modifier.fillMaxWidth().padding(16.dp),

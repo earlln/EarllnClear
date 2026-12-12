@@ -17,15 +17,34 @@
 ## 안전장치
 - 모든 삭제는 확인 창을 거쳐 휴지통으로 옮겨집니다(빈 폴더만 바로 삭제).
 - `Android/data`, `Android/obb`, `Android/media` 폴더는 검사하거나 건드리지 않습니다.
-- 파일 목록이나 내용은 휴대폰 밖으로 전송되지 않습니다(인터넷 권한 없음).
+- 파일 목록이나 내용은 휴대폰 밖으로 전송되지 않습니다. 인터넷은 **새 버전 확인**(GitHub Releases 조회와 APK 받기)에만 씁니다.
 
 ## 설치 방법
-1. GitHub 저장소의 **Actions** 탭 → 최신 **Build APK** 실행 → 하단 **Artifacts**에서 `EarllnClear-apk`를 내려받습니다.
-2. zip을 풀어 나온 `app-debug.apk`를 휴대폰에 옮겨 설치합니다. ("출처를 알 수 없는 앱" 설치를 허용해야 합니다.)
-3. 처음 실행하면 **모든 파일 접근 허용**을 켜 주세요.
+1. GitHub 저장소의 **Releases**에서 최신 `EarllnClear-v*.apk`를 휴대폰으로 받아 설치합니다. ("출처를 알 수 없는 앱" 설치를 허용해야 합니다.)
+2. 처음 실행하면 **모든 파일 접근 허용**을 켜 주세요.
+3. 그 뒤로는 새 버전이 올라오면 앱을 켤 때 안내 창이 뜹니다. **받아서 설치**를 누르면 APK를 받아 설치 화면을 엽니다. (설정 → 앱 정보 → **업데이트 확인**으로 직접 확인할 수도 있습니다)
 
-> 참고: 디버그 서명은 빌드할 때마다 바뀔 수 있습니다. 그래서 새 버전이 기존 앱 위에 설치되지 않으면 기존 앱을 지우고 다시 설치해야 합니다.
-> 휴지통 파일과 목록은 저장소의 `/.EarllnClearTrash`에 있어서, 앱을 지웠다 다시 설치해도 그대로 남습니다.
+> **v1.3.0으로 처음 바꿀 때 한 번만:** 예전 Actions 디버그 APK와 서명 키가 달라서 위에 덮어 설치되지 않습니다.
+> 기존 앱을 지우고 v1.3.0을 설치해 주세요. 그 뒤로는 같은 키로 서명되어 업데이트가 그대로 설치됩니다.
+> 휴지통 파일과 목록은 저장소의 `/.EarllnClearTrash`에 있어서, 앱을 지웠다 다시 설치해도 그대로 남습니다. (앱 설정 값은 기본값으로 돌아갑니다)
+
+## 새 버전 내보내기
+1. `app/build.gradle.kts`의 `versionCode`를 1 올리고 `versionName`을 바꿉니다.
+2. 커밋한 뒤 같은 이름의 태그를 올립니다: `git tag v1.3.1 && git push origin v1.3.1`
+3. **Release APK** 워크플로가 서명된 APK를 Releases에 올립니다. 태그와 `versionName`이 다르면 실패합니다.
+
+### 정식 서명 키 만들기 (처음 한 번)
+키는 **저장소에 올리지 않습니다.** PC에서 만들고 GitHub Secrets에만 넣어 둡니다.
+```
+keytool -genkeypair -v -keystore earllnclear-release.jks -alias earllnclear -keyalg RSA -keysize 4096 -validity 36500
+```
+- 비밀번호를 정하고, **jks 파일과 비밀번호를 안전한 곳에 백업**해 둡니다. (잃어버리면 다음 버전을 같은 키로 서명할 수 없어 다시 지우고 설치해야 합니다)
+- 저장소 **Settings → Secrets and variables → Actions → New repository secret**에 4개를 등록합니다.
+  - `KEYSTORE_BASE64`: jks 파일을 base64로 바꾼 값
+    - Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("earllnclear-release.jks")) | Set-Clipboard`
+    - macOS/Linux: `base64 -w0 earllnclear-release.jks`
+  - `KEYSTORE_PASSWORD`, `KEY_PASSWORD`: 정한 비밀번호
+  - `KEY_ALIAS`: `earllnclear`
 
 ## 직접 빌드
 Android Studio로 열거나 다음 명령을 실행합니다.
