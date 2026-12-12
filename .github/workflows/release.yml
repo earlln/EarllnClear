@@ -5,9 +5,15 @@ name: Release APK
 #
 # 필요한 저장소 Secrets (README 의 '정식 서명 키 만들기' 참고):
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# 태그를 직접 올리기 어려우면 Actions 탭 > Release APK > Run workflow 에서 태그(예: v1.3.0)를 적어 실행합니다.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '만들 릴리스 태그 (예: v1.3.0). versionName 과 같아야 합니다.'
+        required: true
 
 permissions:
   contents: write
@@ -25,7 +31,9 @@ jobs:
 
       - name: 태그와 versionName 이 같은지 확인
         run: |
-          tag="${GITHUB_REF_NAME#v}"
+          TAG="${{ inputs.tag || github.ref_name }}"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          tag="${TAG#v}"
           ver=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
           echo "tag=$tag versionName=$ver"
           if [ "$tag" != "$ver" ]; then
@@ -68,5 +76,5 @@ jobs:
         run: |
           # 릴리스 설명: 태그가 가리키는 커밋 메시지 (앱의 안내 창에 보인다)
           notes=$(git log -1 --pretty=%B)
-          gh release create "$GITHUB_REF_NAME" "EarllnClear-v$VERSION.apk" \
+          gh release create "$TAG" "EarllnClear-v$VERSION.apk" --target "$GITHUB_SHA" \
             --title "EarllnClear v$VERSION" --notes "$notes"
